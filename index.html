@@ -39,7 +39,7 @@
             height: 100vh;
         }
 
-        /* ---------- Sidebar ---------- */
+        /* ===== Sidebar ===== */
         .sidebar {
             display: flex;
             flex-direction: column;
@@ -71,32 +71,24 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 36px;
-            height: 36px;
+            width: 36px; height: 36px;
             color: var(--text);
             background: var(--panel-2);
             border: 1px solid var(--border);
             border-radius: 50%;
             cursor: pointer;
-            transition: background 0.15s, border-color 0.15s;
+            transition: background .15s, border-color .15s;
         }
         .icon-btn:hover { background: #262b36; border-color: #3a4150; }
 
         .avatar-btn { background: transparent; border: none; padding: 0; cursor: pointer; }
 
         .avatar {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            font-size: 14px;
-            font-weight: 700;
-            color: #fff;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px;
+            font-size: 14px; font-weight: 700; color: #fff;
             background: var(--avatar-color, #5b8cff);
-            border-radius: 50%;
-            user-select: none;
-            flex-shrink: 0;
+            border-radius: 50%; user-select: none; flex-shrink: 0;
         }
         .avatar-sm { width: 30px; height: 30px; font-size: 12px; }
         .avatar-lg { width: 84px; height: 84px; font-size: 30px; }
@@ -104,40 +96,26 @@
         .search-wrap { padding: 10px 12px; }
 
         .search-input {
-            width: 100%;
-            padding: 10px 12px;
-            font-size: 14px;
-            color: var(--text);
-            background: var(--panel-2);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
+            width: 100%; padding: 10px 12px; font-size: 14px;
+            color: var(--text); background: var(--panel-2);
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
             outline: none;
         }
         .search-input::placeholder { color: #5d6577; }
         .search-input:focus { border-color: var(--accent); }
 
         .chat-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 4px 8px 12px;
-            min-height: 0;
+            flex: 1; overflow-y: auto;
+            padding: 4px 8px 12px; min-height: 0;
         }
 
         .chat-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 2px;
-            text-align: left;
-            color: var(--text);
-            background: transparent;
-            border: none;
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            font: inherit;
-            position: relative;
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; padding: 10px; margin-bottom: 2px;
+            text-align: left; color: var(--text);
+            background: transparent; border: none;
+            border-radius: var(--radius-sm); cursor: pointer;
+            font: inherit; position: relative;
         }
         .chat-item:hover { background: var(--panel-2); }
         .chat-item.active { background: #232b3d; }
@@ -154,52 +132,52 @@
 
         .online-dot {
             width: 8px; height: 8px; border-radius: 50%;
-            background: #39d98a;
-            box-shadow: 0 0 0 2px var(--panel);
+            background: #39d98a; box-shadow: 0 0 0 2px var(--panel);
+        }
+
+        .unread-badge {
+            min-width: 20px; height: 20px; padding: 0 6px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; color: #fff;
+            background: #ff4d6a; border-radius: 10px;
+            margin-left: auto; flex-shrink: 0;
         }
 
         .empty-state {
-            padding: 28px 16px;
-            text-align: center;
-            font-size: 14px;
-            color: var(--muted);
+            padding: 28px 16px; text-align: center;
+            font-size: 14px; color: var(--muted);
         }
         .empty-state.small { padding: 16px; font-size: 13px; }
 
-        /* ---------- Chat panel ---------- */
+        /* ===== Chat panel ===== */
         .chat-panel {
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
-            background: var(--bg);
+            display: flex; flex-direction: column;
+            min-height: 0; background: var(--bg);
         }
 
         .chat-placeholder {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            flex: 1; display: flex;
+            align-items: center; justify-content: center;
         }
         .placeholder-inner { text-align: center; color: var(--muted); }
         .placeholder-logo {
-            font-size: 28px;
-            font-weight: 700;
-            letter-spacing: 0.2em;
-            color: #2f374a;
+            font-size: 28px; font-weight: 700;
+            letter-spacing: 0.2em; color: #2f374a;
             margin-bottom: 8px;
         }
 
+        /* Показываем только одно: либо заглушку, либо чат */
+        .chat-panel:not(.has-chat) .chat-placeholder { display: flex; }
+        .chat-panel.has-chat .chat-placeholder { display: none; }
+        .chat-panel:not(.has-chat) .chat-active { display: none; }
+        .chat-panel.has-chat .chat-active { display: flex; }
+
         .chat-active {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
+            flex: 1; flex-direction: column; min-height: 0;
         }
 
         .chat-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+            display: flex; align-items: center; gap: 12px;
             padding: 12px 16px;
             border-bottom: 1px solid var(--border);
             background: var(--panel);
@@ -215,38 +193,22 @@
         .chat-subtitle { font-size: 12px; color: var(--muted); }
 
         .messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+            flex: 1; overflow-y: auto; padding: 16px;
+            display: flex; flex-direction: column; gap: 8px;
             min-height: 0;
         }
 
         .message-item {
-            display: flex;
-            align-items: flex-end;
-            gap: 8px;
+            display: flex; align-items: flex-end; gap: 8px;
             max-width: 80%;
         }
-        .message-item.own {
-            align-self: flex-end;
-            flex-direction: row-reverse;
-        }
-        .message-item.system {
-            align-self: center;
-            max-width: 100%;
-        }
+        .message-item.own { align-self: flex-end; flex-direction: row-reverse; }
+        .message-item.system { align-self: center; max-width: 100%; }
 
         .message-bubble {
-            padding: 8px 12px;
-            background: var(--bubble-in);
-            border-radius: 14px;
-            border-bottom-left-radius: 4px;
-            font-size: 14px;
-            word-wrap: break-word;
-            overflow-wrap: anywhere;
+            padding: 8px 12px; background: var(--bubble-in);
+            border-radius: 14px; border-bottom-left-radius: 4px;
+            font-size: 14px; word-wrap: break-word; overflow-wrap: anywhere;
         }
         .message-item.own .message-bubble {
             background: var(--bubble-out);
@@ -254,109 +216,70 @@
             border-bottom-right-radius: 4px;
         }
         .message-item.system .message-bubble {
-            background: transparent;
-            color: var(--muted);
-            font-size: 12px;
-            padding: 2px 8px;
+            background: transparent; color: var(--muted);
+            font-size: 12px; padding: 2px 8px;
         }
 
         .message-author {
-            font-size: 11px;
-            font-weight: 700;
-            color: #9aa7c2;
+            font-size: 11px; font-weight: 700; color: #9aa7c2;
             margin-bottom: 2px;
         }
         .message-item.own .message-author { color: #cdd8ff; }
         .message-text { line-height: 1.35; }
 
         .composer {
-            display: flex;
-            gap: 8px;
-            padding: 12px 16px;
+            display: flex; gap: 8px; padding: 12px 16px;
             border-top: 1px solid var(--border);
             background: var(--panel);
         }
         .composer-input {
-            flex: 1;
-            padding: 12px 14px;
-            font-size: 14px;
-            color: var(--text);
-            background: var(--panel-2);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
+            flex: 1; padding: 12px 14px; font-size: 14px;
+            color: var(--text); background: var(--panel-2);
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
             outline: none;
         }
         .composer-input::placeholder { color: #5d6577; }
         .composer-input:focus { border-color: var(--accent); }
 
         .send-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 44px;
-            height: 44px;
-            color: #fff;
-            background: var(--accent);
-            border: none;
-            border-radius: var(--radius-sm);
-            cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 44px; height: 44px; color: #fff;
+            background: var(--accent); border: none;
+            border-radius: var(--radius-sm); cursor: pointer;
         }
         .send-btn:hover { background: var(--accent-hover); }
 
-        /* ---------- Modals ---------- */
+        /* ===== Modals ===== */
         .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            background: rgba(0, 0, 0, 0.55);
-            z-index: 50;
+            position: fixed; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px; background: rgba(0,0,0,.55); z-index: 50;
         }
         .modal-backdrop[hidden] { display: none; }
 
         .modal {
-            width: 100%;
-            max-width: 440px;
-            max-height: 82vh;
-            display: flex;
-            flex-direction: column;
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            overflow: hidden;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+            width: 100%; max-width: 440px; max-height: 86vh;
+            display: flex; flex-direction: column;
+            background: var(--panel); border: 1px solid var(--border);
+            border-radius: var(--radius); overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,.55);
         }
 
         .modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px; border-bottom: 1px solid var(--border);
         }
         .modal-header h2 { margin: 0; font-size: 16px; }
-        .modal-body {
-            padding: 14px 16px 18px;
-            overflow-y: auto;
-        }
+        .modal-body { padding: 14px 16px 18px; overflow-y: auto; }
 
         .user-results { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
 
         .user-result {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            padding: 8px;
-            text-align: left;
-            color: var(--text);
-            background: transparent;
-            border: none;
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            font: inherit;
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; padding: 8px; text-align: left;
+            color: var(--text); background: transparent;
+            border: none; border-radius: var(--radius-sm);
+            cursor: pointer; font: inherit;
         }
         .user-result:hover { background: var(--panel-2); }
         .user-result-info { min-width: 0; }
@@ -368,33 +291,35 @@
 
         .field-label { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
+        .profile-textarea {
+            width: 100%; min-height: 72px;
+            padding: 10px 12px; font-size: 14px; font-family: inherit;
+            color: var(--text); background: var(--panel-2);
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            outline: none; resize: vertical;
+        }
+        .profile-textarea:focus { border-color: var(--accent); }
+
+        .profile-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
         .primary-btn {
-            margin-top: 12px;
-            padding: 11px 16px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #fff;
-            background: var(--accent);
-            border: none;
-            border-radius: var(--radius-sm);
-            cursor: pointer;
+            margin-top: 12px; padding: 11px 16px;
+            font-size: 14px; font-weight: 600; color: #fff;
+            background: var(--accent); border: none;
+            border-radius: var(--radius-sm); cursor: pointer;
         }
         .primary-btn:hover { background: var(--accent-hover); }
 
         .secondary-btn {
-            margin-top: 6px;
-            padding: 11px 16px;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--danger);
+            margin-top: 6px; padding: 11px 16px;
+            font-size: 14px; font-weight: 600; color: var(--danger);
             background: transparent;
-            border: 1px solid rgba(255, 91, 110, 0.4);
-            border-radius: var(--radius-sm);
-            cursor: pointer;
+            border: 1px solid rgba(255,91,110,.4);
+            border-radius: var(--radius-sm); cursor: pointer;
         }
-        .secondary-btn:hover { background: rgba(255, 91, 110, 0.08); }
+        .secondary-btn:hover { background: rgba(255,91,110,.08); }
 
-        /* ---------- Mobile ---------- */
+        /* ===== Mobile ===== */
         @media (max-width: 720px) {
             .app { grid-template-columns: 1fr; }
             .chat-panel { display: none; }
@@ -441,7 +366,7 @@
                 </div>
             </div>
 
-            <div class="chat-active" id="chat-active" hidden>
+            <div class="chat-active" id="chat-active">
                 <header class="chat-header">
                     <button class="icon-btn back-btn" id="back-btn" aria-label="Назад">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
@@ -514,10 +439,27 @@
                 <div class="profile-avatar-wrap">
                     <span class="avatar avatar-lg" id="profile-avatar">?</span>
                 </div>
+
                 <label class="field-label">Отображаемое имя</label>
                 <input type="text" id="profile-name" class="search-input" />
+
                 <label class="field-label">Username</label>
                 <input type="text" id="profile-username" class="search-input" disabled />
+
+                <label class="field-label">Описание</label>
+                <textarea id="profile-bio" class="profile-textarea"
+                          placeholder="Расскажите о себе..."></textarea>
+
+                <label class="field-label">Контакты</label>
+                <textarea id="profile-contacts" class="profile-textarea"
+                          placeholder="Телефон, email, @telegram..."></textarea>
+                <div class="profile-hint">Каждый контакт — с новой строки</div>
+
+                <label class="field-label">Ссылки</label>
+                <textarea id="profile-links" class="profile-textarea"
+                          placeholder="https://example.com&#10;https://github.com/..."></textarea>
+                <div class="profile-hint">Каждая ссылка — с новой строки</div>
+
                 <button class="primary-btn" id="profile-save">Сохранить</button>
                 <button class="secondary-btn" id="logout-btn">Выйти</button>
             </div>
