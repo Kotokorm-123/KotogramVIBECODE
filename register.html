@@ -59,20 +59,22 @@
     <script>
         /* ============================================================
            KOTOGRAM — регистрация с лимитом аккаунтов на браузер
+           Ключ авторизации в localStorage: "auth_token"
            ============================================================ */
 
         const MAX_ACCOUNTS = 2;
         const STORAGE_KEY = 'kotogram_accounts';
+        const TOKEN_KEY = 'auth_token';
 
-        const form        = document.getElementById('register-form');
+        const form          = document.getElementById('register-form');
         const displayNameEl = document.getElementById('display-name');
-        const usernameEl  = document.getElementById('username');
-        const passwordEl  = document.getElementById('password');
-        const errorEl     = document.getElementById('auth-error');
-        const submitBtn   = document.getElementById('register-submit');
+        const usernameEl    = document.getElementById('username');
+        const passwordEl    = document.getElementById('password');
+        const errorEl       = document.getElementById('auth-error');
+        const submitBtn     = document.getElementById('register-submit');
 
         // ---------- Уже авторизован? → сразу в мессенджер ----------
-        if (localStorage.getItem('token')) {
+        if (localStorage.getItem(TOKEN_KEY)) {
             window.location.href = 'index.html';
         }
 
@@ -193,7 +195,7 @@
                 }
 
                 // 5) Сохраняем сессию и уходим в мессенджер
-                localStorage.setItem('token', data.token || 'fake_token_123');
+                localStorage.setItem(TOKEN_KEY, data.token || 'fake_token_123');
                 localStorage.setItem('username', payload.username);
                 localStorage.setItem('display_name', payload.display_name);
 
