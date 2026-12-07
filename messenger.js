@@ -1,9 +1,9 @@
 /* =====================================================================
-   KOTOGRAM — клиентская логика мессенджера
+   KOTOGRAM — клиентская логика (ключ auth_token)
    ===================================================================== */
 
 // ---------- Авторизация ----------
-const token = localStorage.getItem('token');
+const token = localStorage.getItem('auth_token');
 if (!token) {
     window.location.href = 'login.html';
 }
@@ -19,7 +19,6 @@ const $ = (id) => document.getElementById(id);
 
 const chatListEl   = $('chat-list');
 const chatEmptyEl  = $('chat-empty');
-const chatPanel    = $('chat-panel');
 const placeholder  = $('chat-placeholder');
 const chatActive   = $('chat-active');
 const messagesEl   = $('chat-messages');
@@ -28,49 +27,38 @@ const input        = $('message-input');
 const chatTitleEl  = $('chat-title');
 const chatSubEl    = $('chat-subtitle');
 const chatAvatarEl = $('chat-avatar');
-const sidebar      = $('sidebar');
 
 // ---------- Состояние ----------
-let chats = [];            // [{ id, title, subtitle, avatarSeed, peer }]
+let chats = [];
 let currentChatId = null;
-let currentChatMeta = null;
 const onlineUsers = new Set();
 
-// =====================================================================
-//   Аватарки (цветные инициалы)
-// =====================================================================
+// ---------- Аватарки ----------
 function initialsFrom(name) {
     if (!name) return '?';
     const parts = String(name).trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return '?';
+    if (!parts.length) return '?';
     if (parts.length === 1) return parts[0][0].toUpperCase();
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
-
 function colorFrom(str) {
     let h = 0;
-    for (let i = 0; i < str.length; i++) {
-        h = (h * 31 + str.charCodeAt(i)) % 360;
-    }
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360;
     return `hsl(${h}, 65%, 45%)`;
 }
-
 function applyAvatar(el, name) {
     el.textContent = initialsFrom(name);
     el.style.setProperty('--avatar-color', colorFrom(name || '?'));
-    // ВАЖНО: style.setProperty используется только для CSS-переменной,
-    // сами визуальные правила — в style.css
 }
 
-// =====================================================================
-//   Отрисовка списка чатов
-// =====================================================================
+// ---------- Рендер списка чатов ----------
 function renderChats(filter = '') {
     chatListEl.innerHTML = '';
     const f = filter.trim().toLowerCase();
     const visible = chats.filter(c =>
-        !f || (c.title || '').toLowerCase().includes(f) ||
-              (c.subtitle || '').toLowerCase().includes(f)
+        !f ||
+        (c.title || '').toLowerCase().includes(f) ||
+        (c.subtitle || '').toLowerCase().includes(f)
     );
 
     if (chats.length === 0) {
@@ -91,7 +79,6 @@ function renderChats(filter = '') {
         const item = document.createElement('button');
         item.className = 'chat-item';
         if (chat.id === currentChatId) item.classList.add('active');
-        item.dataset.chatId = chat.id;
 
         const av = document.createElement('span');
         av.className = 'avatar';
@@ -124,12 +111,9 @@ function renderChats(filter = '') {
     }
 }
 
-// =====================================================================
-//   Открытие чата
-// =====================================================================
+// ---------- Открытие чата ----------
 function openChat(chat) {
     currentChatId = chat.id;
-    currentChatMeta = chat;
 
     placeholder.hidden = true;
     chatActive.hidden = false;
@@ -142,22 +126,17 @@ function openChat(chat) {
     input.value = '';
     input.focus();
 
-    // мобильный режим: показать панель переписки
     document.body.classList.add('chat-open');
 
     socket.emit('join chat', chat.id);
     renderChats($('chat-search').value);
 }
 
-function closeChatOnMobile() {
+$('back-btn').addEventListener('click', () => {
     document.body.classList.remove('chat-open');
-}
+});
 
-$('back-btn').addEventListener('click', closeChatOnMobile);
-
-// =====================================================================
-//   Рендер сообщений
-// =====================================================================
+// ---------- Рендер сообщений ----------
 function renderMessage(msg, { history = false } = {}) {
     const wrap = document.createElement('div');
     wrap.className = 'message-item';
@@ -189,14 +168,10 @@ function renderMessage(msg, { history = false } = {}) {
     wrap.appendChild(bubble);
     messagesEl.appendChild(wrap);
 
-    if (!history) {
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
+    if (!history) messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-// =====================================================================
-//   Отправка сообщения
-// =====================================================================
+// ---------- Отправка ----------
 form.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = input.value.trim();
@@ -212,38 +187,32 @@ form.addEventListener('submit', (e) => {
     input.focus();
 });
 
-// =====================================================================
-//   Socket events
-// =====================================================================
+// ---------- Socket events ----------
 socket.on('connect', () => {
-    console.log('[socket] connected', socket.id);
+    socket.emit('user online notify', username);
+    socket.emit('get chats');
 });
 
 socket.on('connect_error', (err) => {
-    console.error('[socket] connect_error:', err.message);
     if (err.message === 'unauthorized') {
-        localStorage.removeItem('token');
+        localStorage.removeItem('auth_token');
         window.location.href = 'login.html';
     }
 });
 
-// Список чатов с сервера
 socket.on('chats list', (list) => {
     chats = Array.isArray(list) ? list : [];
     renderChats($('chat-search').value);
 });
 
-// История сообщений для текущего чата
 socket.on('chat history', (history) => {
     messagesEl.innerHTML = '';
     (history || []).forEach(m => renderMessage(m, { history: true }));
     messagesEl.scrollTop = messagesEl.scrollHeight;
 });
 
-// Новое сообщение
 socket.on('chat message', (data) => {
     if (data.chatId && data.chatId !== currentChatId) {
-        // сообщение из другого чата — обновим превью в списке
         const c = chats.find(x => x.id === data.chatId);
         if (c) {
             c.subtitle = `${data.user}: ${data.text}`;
@@ -254,22 +223,15 @@ socket.on('chat message', (data) => {
     renderMessage(data);
 });
 
-// Результаты поиска пользователей
-socket.on('user search results', (users) => {
-    renderUserResults(users);
-});
+socket.on('user search results', (users) => renderUserResults(users));
 
-// Чат создан
 socket.on('chat created', (chat) => {
-    if (!chats.some(c => c.id === chat.id)) {
-        chats.push(chat);
-    }
+    if (!chats.some(c => c.id === chat.id)) chats.push(chat);
     renderChats($('chat-search').value);
     closeModal('new-chat-modal');
     openChat(chat);
 });
 
-// Онлайн-статусы (опционально)
 socket.on('user online', (name) => {
     onlineUsers.add(name);
     renderChats($('chat-search').value);
@@ -279,32 +241,18 @@ socket.on('user offline', (name) => {
     renderChats($('chat-search').value);
 });
 
-// Ошибка от сервера
-socket.on('error message', (text) => {
-    alert(text);
-});
-
-// =====================================================================
-//   Модалки
-// =====================================================================
-function openModal(id) {
-    document.getElementById(id).hidden = false;
-}
-function closeModal(id) {
-    document.getElementById(id).hidden = true;
-}
+// ---------- Модалки ----------
+function openModal(id)  { document.getElementById(id).hidden = false; }
+function closeModal(id) { document.getElementById(id).hidden = true; }
 
 document.querySelectorAll('.modal-close').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.dataset.close));
 });
-
 document.querySelectorAll('.modal-backdrop').forEach(bd => {
-    bd.addEventListener('click', (e) => {
-        if (e.target === bd) bd.hidden = true;
-    });
+    bd.addEventListener('click', (e) => { if (e.target === bd) bd.hidden = true; });
 });
 
-// ---- Новый чат ----
+// ---------- Новый чат ----------
 $('new-chat-btn').addEventListener('click', () => {
     $('user-search').value = '';
     $('user-results').innerHTML = '';
@@ -317,20 +265,18 @@ let searchDebounce = null;
 $('user-search').addEventListener('input', (e) => {
     const q = e.target.value.trim();
     clearTimeout(searchDebounce);
-    if (q.length === 0) {
+    if (!q) {
         $('user-results').innerHTML = '';
         $('user-empty').hidden = true;
         return;
     }
-    searchDebounce = setTimeout(() => {
-        socket.emit('user search', q);
-    }, 250);
+    searchDebounce = setTimeout(() => socket.emit('user search', q), 250);
 });
 
 function renderUserResults(users) {
     const box = $('user-results');
     box.innerHTML = '';
-    if (!users || users.length === 0) {
+    if (!users || !users.length) {
         $('user-empty').hidden = false;
         return;
     }
@@ -357,19 +303,17 @@ function renderUserResults(users) {
 
         info.appendChild(name);
         info.appendChild(login);
-
         btn.appendChild(av);
         btn.appendChild(info);
 
         btn.addEventListener('click', () => {
             socket.emit('create chat', { peer: u.username });
         });
-
         box.appendChild(btn);
     }
 }
 
-// ---- Профиль ----
+// ---------- Профиль ----------
 $('profile-btn').addEventListener('click', () => {
     applyAvatar($('my-avatar'), displayName);
     applyAvatar($('profile-avatar'), displayName);
@@ -385,28 +329,18 @@ $('profile-save').addEventListener('click', () => {
     applyAvatar($('my-avatar'), displayName);
     applyAvatar($('profile-avatar'), displayName);
     closeModal('profile-modal');
-    // сообщаем серверу (если сервер это поддерживает)
     socket.emit('update profile', { display_name: newName });
 });
 
 $('logout-btn').addEventListener('click', () => {
-    localStorage.removeItem('token');
+    localStorage.removeItem('auth_token');
     window.location.href = 'login.html';
 });
 
-// ---- Поиск по чатам ----
 $('chat-search').addEventListener('input', (e) => {
     renderChats(e.target.value);
 });
 
-// =====================================================================
-//   Инициализация
-// =====================================================================
+// ---------- Init ----------
 applyAvatar($('my-avatar'), displayName);
 renderChats();
-
-// Запрашиваем список чатов с сервера
-socket.on('connect', () => {
-    socket.emit('get chats');
-    socket.emit('user online notify', username);
-});
