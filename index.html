@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KOTOGRAM</title>
     <style>
-        /* ========== БАЗОВЫЕ СТИЛИ ========== */
         :root {
             --bg-primary: #0f1115;
             --bg-secondary: #171a21;
@@ -20,15 +19,8 @@
             --online: #2ecc71;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        /* АНТИ-FOUC: скрываем всё до проверки авторизации.
-           visibility: hidden безопаснее display: none —
-           layout не "прыгает" при показе. */
         body {
             visibility: hidden;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
@@ -38,17 +30,11 @@
             overflow: hidden;
         }
 
-        body.authenticated {
-            visibility: visible;
-        }
+        body.authenticated { visibility: visible; }
 
-        /* ========== КАРКАС ========== */
-        .app {
-            display: flex;
-            height: 100vh;
-        }
+        .app { display: flex; height: 100vh; }
 
-        /* ========== ЛЕВАЯ ПАНЕЛЬ (СПИСОК ЧАТОВ) ========== */
+        /* ===== Сайдбар ===== */
         .sidebar {
             width: 340px;
             min-width: 340px;
@@ -85,11 +71,10 @@
             justify-content: center;
             font-weight: 600;
             cursor: pointer;
+            text-transform: uppercase;
         }
 
-        .search {
-            padding: 12px 16px;
-        }
+        .search { padding: 12px 16px; }
 
         .search__input {
             width: 100%;
@@ -103,27 +88,12 @@
             transition: border-color 0.2s;
         }
 
-        .search__input:focus {
-            border-color: var(--accent);
-        }
+        .search__input:focus { border-color: var(--accent); }
+        .search__input::placeholder { color: var(--text-secondary); }
 
-        .search__input::placeholder {
-            color: var(--text-secondary);
-        }
-
-        .chat-list {
-            flex: 1;
-            overflow-y: auto;
-        }
-
-        .chat-list::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .chat-list::-webkit-scrollbar-thumb {
-            background: var(--border);
-            border-radius: 3px;
-        }
+        .chat-list { flex: 1; overflow-y: auto; }
+        .chat-list::-webkit-scrollbar { width: 6px; }
+        .chat-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
         .chat-item {
             display: flex;
@@ -135,14 +105,8 @@
             border-left: 3px solid transparent;
         }
 
-        .chat-item:hover {
-            background: var(--bg-hover);
-        }
-
-        .chat-item.active {
-            background: var(--bg-active);
-            border-left-color: var(--accent);
-        }
+        .chat-item:hover { background: var(--bg-hover); }
+        .chat-item.active { background: var(--bg-active); border-left-color: var(--accent); }
 
         .chat-item__avatar {
             position: relative;
@@ -156,6 +120,7 @@
             font-weight: 600;
             font-size: 18px;
             flex-shrink: 0;
+            text-transform: uppercase;
         }
 
         .chat-item__status {
@@ -169,10 +134,7 @@
             border: 2px solid var(--bg-secondary);
         }
 
-        .chat-item__info {
-            flex: 1;
-            min-width: 0;
-        }
+        .chat-item__info { flex: 1; min-width: 0; }
 
         .chat-item__top {
             display: flex;
@@ -189,11 +151,7 @@
             text-overflow: ellipsis;
         }
 
-        .chat-item__time {
-            font-size: 12px;
-            color: var(--text-secondary);
-            flex-shrink: 0;
-        }
+        .chat-item__time { font-size: 12px; color: var(--text-secondary); flex-shrink: 0; }
 
         .chat-item__preview {
             font-size: 13px;
@@ -219,13 +177,8 @@
             flex-shrink: 0;
         }
 
-        /* ========== ПРАВАЯ ПАНЕЛЬ (ОКНО СООБЩЕНИЙ) ========== */
-        .main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: var(--bg-primary);
-        }
+        /* ===== Основная панель ===== */
+        .main { flex: 1; display: flex; flex-direction: column; background: var(--bg-primary); }
 
         .main__placeholder {
             flex: 1;
@@ -239,18 +192,9 @@
             padding: 24px;
         }
 
-        .main__placeholder-icon {
-            font-size: 64px;
-            opacity: 0.3;
-        }
+        .main__placeholder-icon { font-size: 64px; opacity: 0.3; }
+        .main__placeholder-text { font-size: 16px; max-width: 300px; line-height: 1.5; }
 
-        .main__placeholder-text {
-            font-size: 16px;
-            max-width: 300px;
-            line-height: 1.5;
-        }
-
-        /* Шапка чата (скрыта, пока чат не выбран) */
         .chat-header {
             display: none;
             align-items: center;
@@ -260,9 +204,7 @@
             background: var(--bg-secondary);
         }
 
-        .chat-header.visible {
-            display: flex;
-        }
+        .chat-header.visible { display: flex; }
 
         .chat-header__avatar {
             width: 40px;
@@ -273,42 +215,92 @@
             align-items: center;
             justify-content: center;
             font-weight: 600;
+            text-transform: uppercase;
         }
 
-        .chat-header__name {
-            font-weight: 600;
+        .chat-header__name { font-weight: 600; font-size: 15px; }
+        .chat-header__status { font-size: 12px; color: var(--online); }
+
+        /* ===== Лента сообщений ===== */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .messages::-webkit-scrollbar { width: 6px; }
+        .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        .message-item {
+            padding: 8px 12px;
+            background: var(--bg-chat);
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.4;
+            max-width: 70%;
+            word-wrap: break-word;
+            align-self: flex-start;
+        }
+
+        .message-user { font-weight: 600; color: var(--accent-hover); }
+        .message-text { color: var(--text-primary); }
+
+        /* ===== Форма ввода ===== */
+        .composer {
+            display: none;
+            gap: 10px;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+
+        .composer.visible { display: flex; }
+
+        .composer__input {
+            flex: 1;
+            padding: 12px 14px;
+            background: var(--bg-chat);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
             font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
         }
 
-        .chat-header__status {
-            font-size: 12px;
-            color: var(--online);
+        .composer__input:focus { border-color: var(--accent); }
+        .composer__input::placeholder { color: var(--text-secondary); }
+
+        .composer__send {
+            padding: 0 20px;
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
         }
 
-        /* Мобильная адаптация */
+        .composer__send:hover { background: var(--accent-hover); }
+        .composer__send:disabled { opacity: 0.5; cursor: not-allowed; }
+
         @media (max-width: 768px) {
-            .sidebar {
-                width: 100%;
-                min-width: 0;
-            }
-            .main {
-                display: none;
-            }
-            .app.chat-open .sidebar {
-                display: none;
-            }
-            .app.chat-open .main {
-                display: flex;
-            }
+            .sidebar { width: 100%; min-width: 0; }
+            .main { display: none; }
+            .app.chat-open .sidebar { display: none; }
+            .app.chat-open .main { display: flex; }
         }
     </style>
 </head>
 <body>
 
-    <!-- ========== ПРИЛОЖЕНИЕ ========== -->
     <div class="app" id="app">
-
-        <!-- Левая панель: список чатов -->
+        <!-- ===== Сайдбар ===== -->
         <aside class="sidebar">
             <div class="sidebar__header">
                 <span class="sidebar__logo">KOTOGRAM</span>
@@ -316,22 +308,13 @@
             </div>
 
             <div class="search">
-                <input
-                    type="text"
-                    class="search__input"
-                    id="searchInput"
-                    placeholder="Поиск чатов..."
-                >
+                <input type="text" class="search__input" id="searchInput" placeholder="Поиск чатов...">
             </div>
 
             <div class="chat-list" id="chatList">
-                <!-- Фейковые контакты для визуала.
-                     В будущем — рендер из API. -->
+                <!-- Фейковые контакты; в будущем — рендер из API -->
                 <div class="chat-item" data-chat-id="1">
-                    <div class="chat-item__avatar">
-                        А
-                        <span class="chat-item__status"></span>
-                    </div>
+                    <div class="chat-item__avatar">А<span class="chat-item__status"></span></div>
                     <div class="chat-item__info">
                         <div class="chat-item__top">
                             <span class="chat-item__name">Алексей Смирнов</span>
@@ -343,10 +326,7 @@
                 </div>
 
                 <div class="chat-item" data-chat-id="2">
-                    <div class="chat-item__avatar">
-                        М
-                        <span class="chat-item__status"></span>
-                    </div>
+                    <div class="chat-item__avatar">М<span class="chat-item__status"></span></div>
                     <div class="chat-item__info">
                         <div class="chat-item__top">
                             <span class="chat-item__name">Мария Козлова</span>
@@ -357,10 +337,7 @@
                 </div>
 
                 <div class="chat-item" data-chat-id="3">
-                    <div class="chat-item__avatar">
-                        Д
-                        <span class="chat-item__status" style="background:#e74c3c"></span>
-                    </div>
+                    <div class="chat-item__avatar">Д<span class="chat-item__status" style="background:#e74c3c"></span></div>
                     <div class="chat-item__info">
                         <div class="chat-item__top">
                             <span class="chat-item__name">Дмитрий Волков</span>
@@ -371,10 +348,7 @@
                 </div>
 
                 <div class="chat-item" data-chat-id="4">
-                    <div class="chat-item__avatar">
-                        К
-                        <span class="chat-item__status"></span>
-                    </div>
+                    <div class="chat-item__avatar">К<span class="chat-item__status"></span></div>
                     <div class="chat-item__info">
                         <div class="chat-item__top">
                             <span class="chat-item__name">Команда KOTOGRAM</span>
@@ -386,10 +360,7 @@
                 </div>
 
                 <div class="chat-item" data-chat-id="5">
-                    <div class="chat-item__avatar">
-                        О
-                        <span class="chat-item__status"></span>
-                    </div>
+                    <div class="chat-item__avatar">О<span class="chat-item__status"></span></div>
                     <div class="chat-item__info">
                         <div class="chat-item__top">
                             <span class="chat-item__name">Ольга Петрова</span>
@@ -401,9 +372,8 @@
             </div>
         </aside>
 
-        <!-- Правая панель: окно сообщений -->
+        <!-- ===== Основная панель ===== -->
         <main class="main">
-            <!-- Шапка выбранного чата (скрыта по умолчанию) -->
             <div class="chat-header" id="chatHeader">
                 <div class="chat-header__avatar" id="chatHeaderAvatar">?</div>
                 <div>
@@ -412,7 +382,6 @@
                 </div>
             </div>
 
-            <!-- Заглушка: чат не выбран -->
             <div class="main__placeholder" id="placeholder">
                 <div class="main__placeholder-icon">💬</div>
                 <div class="main__placeholder-text">
@@ -420,67 +389,69 @@
                 </div>
             </div>
 
-            <!--
-                TODO: сюда будет рендериться лента сообщений
-                <div id="messages" class="messages"></div>
-                и поле ввода:
-                <div id="composer" class="composer">...</div>
-            -->
+            <div class="messages" id="chat-messages" style="display:none;"></div>
+
+            <form class="composer" id="message-form">
+                <input
+                    type="text"
+                    class="composer__input"
+                    id="message-input"
+                    placeholder="Написать сообщение..."
+                    autocomplete="off"
+                    maxlength="2000"
+                >
+                <button class="composer__send" type="submit" id="sendBtn">Отправить</button>
+            </form>
         </main>
     </div>
 
+    <!-- ===== ИНЛАЙН: авторизация + UI ===== -->
     <script>
         (function () {
             'use strict';
-
-            /* ==========================================================
-             * 1. ПРОВЕРКА АВТОРИЗАЦИИ (критически важно)
-             * ========================================================== */
 
             const AUTH_TOKEN_KEY = 'auth_token';
 
             function getAuthToken() {
                 try {
-                    return localStorage.getItem(AUTH_TOKEN_KEY);
+                    return localStorage.getItem(AUTH_TOKEN_KEY)
+                        || sessionStorage.getItem(AUTH_TOKEN_KEY);
                 } catch (e) {
-                    // localStorage может быть недоступен (приватный режим и т.п.)
-                    console.error('[KOTOGRAM] localStorage недоступен:', e);
+                    console.error('[KOTOGRAM] Хранилище недоступно:', e);
+                    return null;
+                }
+            }
+
+            function getUsername() {
+                try {
+                    return localStorage.getItem('username')
+                        || sessionStorage.getItem('username')
+                        || null;
+                } catch (e) {
                     return null;
                 }
             }
 
             function redirectToLogin() {
-                // replace, чтобы страница мессенджера не оставалась в истории
                 window.location.replace('login.html');
             }
 
             function checkAuth() {
                 const token = getAuthToken();
-
-                // Пустая строка / null / undefined — невалидно
                 if (!token || token.trim() === '') {
                     redirectToLogin();
                     return false;
                 }
 
-                // Токен есть — показываем интерфейс.
-                // Снимаем visibility: hidden через класс.
                 document.body.classList.add('authenticated');
+                window.KOTOGRAM_USER = getUsername();
+                window.KOTOGRAM_TOKEN = token;
                 return true;
             }
 
-            // Запускаем проверку СРАЗУ, до инициализации UI.
-            const isAuthenticated = checkAuth();
+            if (!checkAuth()) return;
 
-            // Если не авторизован — дальше код не выполняем.
-            if (!isAuthenticated) {
-                return;
-            }
-
-            /* ==========================================================
-             * 2. ИНИЦИАЛИЗАЦИЯ UI
-             * ========================================================== */
-
+            // ---------- UI ----------
             const appEl = document.getElementById('app');
             const chatListEl = document.getElementById('chatList');
             const searchInputEl = document.getElementById('searchInput');
@@ -489,143 +460,63 @@
             const chatHeaderAvatarEl = document.getElementById('chatHeaderAvatar');
             const placeholderEl = document.getElementById('placeholder');
             const profileBtnEl = document.getElementById('profileBtn');
+            const messagesEl = document.getElementById('chat-messages');
+            const composerEl = document.getElementById('message-form');
 
-            let activeChatId = null;
+            // Показываем имя текущего пользователя в кружке профиля
+            if (window.KOTOGRAM_USER) {
+                profileBtnEl.textContent = window.KOTOGRAM_USER.charAt(0);
+                profileBtnEl.title = '@' + window.KOTOGRAM_USER;
+            }
 
-            /**
-             * Обработчик клика по чату.
-             * Пока просто подсвечивает элемент и показывает шапку —
-             * в будущем здесь будет загрузка истории сообщений.
-             */
             function onChatSelect(chatEl) {
                 const chatId = chatEl.dataset.chatId;
                 const name = chatEl.querySelector('.chat-item__name').textContent;
                 const avatar = chatEl.querySelector('.chat-item__avatar').textContent.trim().charAt(0);
 
-                activeChatId = chatId;
-
-                // Подсветка активного чата
                 document.querySelectorAll('.chat-item').forEach((el) => {
                     el.classList.toggle('active', el === chatEl);
                 });
 
-                // Обновляем шапку
                 chatHeaderNameEl.textContent = name;
                 chatHeaderAvatarEl.textContent = avatar;
                 chatHeaderEl.classList.add('visible');
                 placeholderEl.style.display = 'none';
 
-                // На мобильных — открываем "окно чата"
+                // Показываем ленту и форму ввода
+                messagesEl.style.display = 'flex';
+                composerEl.classList.add('visible');
+
                 appEl.classList.add('chat-open');
 
-                // TODO: загрузить историю сообщений
-                // loadMessages(chatId);
+                // Сообщаем messenger.js, какой чат открыт
+                window.dispatchEvent(new CustomEvent('kotogram:chat-open', {
+                    detail: { chatId }
+                }));
             }
 
-            function initChatList() {
-                chatListEl.addEventListener('click', (e) => {
-                    const chatEl = e.target.closest('.chat-item');
-                    if (chatEl) onChatSelect(chatEl);
+            chatListEl.addEventListener('click', (e) => {
+                const chatEl = e.target.closest('.chat-item');
+                if (chatEl) onChatSelect(chatEl);
+            });
+
+            searchInputEl.addEventListener('input', () => {
+                const query = searchInputEl.value.trim().toLowerCase();
+                document.querySelectorAll('.chat-item').forEach((el) => {
+                    const name = el.querySelector('.chat-item__name').textContent.toLowerCase();
+                    el.style.display = name.includes(query) ? '' : 'none';
                 });
-            }
+            });
 
-            function initSearch() {
-                // Простой фильтр по имени контакта
-                searchInputEl.addEventListener('input', () => {
-                    const query = searchInputEl.value.trim().toLowerCase();
-                    document.querySelectorAll('.chat-item').forEach((el) => {
-                        const name = el.querySelector('.chat-item__name')
-                            .textContent.toLowerCase();
-                        el.style.display = name.includes(query) ? '' : 'none';
-                    });
-                });
-            }
-
-            function initProfile() {
-                profileBtnEl.addEventListener('click', () => {
-                    // TODO: переход на страницу профиля
-                    console.log('[KOTOGRAM] Открыть профиль');
-                });
-            }
-
-            /* ==========================================================
-             * 3. ЗАГЛУШКИ ДЛЯ БУДУЩЕГО WEBSOCKET
-             * ========================================================== */
-
-            let socket = null;
-
-            /**
-             * Подключение к WebSocket-серверу KOTOGRAM.
-             * @param {string} token — токен авторизации
-             */
-            function connectWebSocket(token) {
-                // TODO: реализовать
-                // const WS_URL = 'wss://api.kotogram.example/ws';
-                // socket = new WebSocket(`${WS_URL}?token=${encodeURIComponent(token)}`);
-                // socket.onopen = handleSocketOpen;
-                // socket.onmessage = handleSocketMessage;
-                // socket.onclose = handleSocketClose;
-                // socket.onerror = handleSocketError;
-                console.log('[KOTOGRAM] connectWebSocket() — заглушка');
-            }
-
-            function handleSocketOpen() {
-                // TODO: отправить handshake, подписаться на события
-            }
-
-            function handleSocketMessage(event) {
-                // TODO: разобрать JSON и маршрутизировать:
-                //  - message.new
-                //  - chat.updated
-                //  - presence.changed
-                //  - typing.start / typing.stop
-            }
-
-            function handleSocketClose() {
-                // TODO: реконнект с backoff
-            }
-
-            function handleSocketError(err) {
-                console.error('[KOTOGRAM] WebSocket error:', err);
-            }
-
-            function sendMessage(chatId, text) {
-                // TODO: отправка через WebSocket или REST
-                console.log('[KOTOGRAM] sendMessage() — заглушка', { chatId, text });
-            }
-
-            function loadMessages(chatId) {
-                // TODO: загрузка истории (REST GET /chats/:id/messages)
-                console.log('[KOTOGRAM] loadMessages() — заглушка', chatId);
-            }
-
-            function disconnectWebSocket() {
-                if (socket) {
-                    socket.close();
-                    socket = null;
-                }
-            }
-
-            /* ==========================================================
-             * 4. ЗАПУСК
-             * ========================================================== */
-
-            function init() {
-                initChatList();
-                initSearch();
-                initProfile();
-
-                // Подключаем WebSocket (пока заглушка)
-                connectWebSocket(getAuthToken());
-
-                // Корректно закрываем сокет при уходе со страницы
-                window.addEventListener('beforeunload', disconnectWebSocket);
-            }
-
-            // DOM уже загружен (скрипт в конце body), запускаем сразу
-            init();
-
+            profileBtnEl.addEventListener('click', () => {
+                // TODO: страница профиля
+                console.log('[KOTOGRAM] Профиль @' + (window.KOTOGRAM_USER || '?'));
+            });
         })();
     </script>
+
+    <!-- ===== Socket.IO клиент + логика чата ===== -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="messenger.js"></script>
 </body>
 </html>
