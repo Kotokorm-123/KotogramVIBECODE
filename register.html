@@ -4,7 +4,158 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>KOTOGRAM — Регистрация</title>
-    <link rel="stylesheet" href="style.css" />
+    <style>
+        :root {
+            --bg: #0f1115;
+            --panel: #171a21;
+            --panel-2: #1f232c;
+            --border: #2a2f3a;
+            --text: #e8eaef;
+            --muted: #8b93a5;
+            --accent: #5b8cff;
+            --accent-hover: #6f9bff;
+            --danger: #ff5b6e;
+            --radius: 14px;
+            --radius-sm: 10px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        body.auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: radial-gradient(circle at 20% 0%, #1a2030 0%, var(--bg) 55%);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                         "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .auth-logo {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .auth-title {
+            margin: 0 0 6px;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .auth-subtitle {
+            margin: 0 0 24px;
+            font-size: 14px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 10px;
+            margin-bottom: 4px;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 15px;
+            color: var(--text);
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .auth-input::placeholder { color: #5d6577; }
+
+        .auth-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(91, 140, 255, 0.18);
+        }
+
+        .auth-error {
+            margin-top: 12px;
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #ffd6da;
+            background: rgba(255, 91, 110, 0.12);
+            border: 1px solid rgba(255, 91, 110, 0.35);
+            border-radius: var(--radius-sm);
+        }
+
+        .primary-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            background: var(--accent);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background 0.15s, opacity 0.15s;
+        }
+
+        .primary-btn:hover:not(:disabled) { background: var(--accent-hover); }
+
+        .primary-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .auth-footer {
+            margin-top: 22px;
+            font-size: 14px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .auth-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-link:hover { text-decoration: underline; }
+
+        @media (max-width: 480px) {
+            .auth-card { padding: 24px 18px; }
+            .auth-title { font-size: 21px; }
+        }
+    </style>
 </head>
 <body class="auth-page">
     <div class="auth-card">
@@ -14,38 +165,20 @@
 
         <form id="register-form" class="auth-form" autocomplete="off" novalidate>
             <label class="field-label" for="display-name">Отображаемое имя</label>
-            <input
-                type="text"
-                id="display-name"
-                class="auth-input"
-                placeholder="Например, Иван Петров"
-                autocomplete="nickname"
-                required
-            />
+            <input type="text" id="display-name" class="auth-input"
+                   placeholder="Например, Иван Петров" autocomplete="nickname" required />
 
             <label class="field-label" for="username">Username</label>
-            <input
-                type="text"
-                id="username"
-                class="auth-input"
-                placeholder="@username"
-                autocomplete="username"
-                required
-            />
+            <input type="text" id="username" class="auth-input"
+                   placeholder="@username" autocomplete="username" required />
 
             <label class="field-label" for="password">Пароль</label>
-            <input
-                type="password"
-                id="password"
-                class="auth-input"
-                placeholder="Минимум 6 символов"
-                autocomplete="new-password"
-                required
-            />
+            <input type="password" id="password" class="auth-input"
+                   placeholder="Минимум 6 символов" autocomplete="new-password" required />
 
             <div class="auth-error" id="auth-error" hidden></div>
 
-            <button type="submit" class="primary-btn auth-submit" id="register-submit">
+            <button type="submit" class="primary-btn" id="register-submit">
                 Зарегистрироваться
             </button>
         </form>
@@ -57,14 +190,9 @@
     </div>
 
     <script>
-        /* ============================================================
-           KOTOGRAM — регистрация с лимитом аккаунтов на браузер
-           Ключ авторизации в localStorage: "auth_token"
-           ============================================================ */
-
         const MAX_ACCOUNTS = 2;
         const STORAGE_KEY = 'kotogram_accounts';
-        const TOKEN_KEY = 'auth_token';
+        const TOKEN_KEY = 'auth_token'; // ← единый ключ во всём проекте
 
         const form          = document.getElementById('register-form');
         const displayNameEl = document.getElementById('display-name');
@@ -73,46 +201,27 @@
         const errorEl       = document.getElementById('auth-error');
         const submitBtn     = document.getElementById('register-submit');
 
-        // ---------- Уже авторизован? → сразу в мессенджер ----------
+        // Уже авторизован? — читаем auth_token
         if (localStorage.getItem(TOKEN_KEY)) {
             window.location.href = 'index.html';
         }
 
-        // ---------- Работа с localStorage ----------
         function getRegisteredAccounts() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                const arr = raw ? JSON.parse(raw) : [];
+                const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
                 return Array.isArray(arr) ? arr : [];
-            } catch {
-                return [];
-            }
-        }
-
-        function saveRegisteredAccounts(list) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch { return []; }
         }
 
         function isLimitReached() {
             return getRegisteredAccounts().length >= MAX_ACCOUNTS;
         }
 
-        // ---------- UI-хелперы ----------
-        function showError(message) {
-            errorEl.textContent = message;
-            errorEl.hidden = false;
-        }
+        function showError(msg) { errorEl.textContent = msg; errorEl.hidden = false; }
+        function clearError()   { errorEl.textContent = ''; errorEl.hidden = true; }
 
-        function clearError() {
-            errorEl.textContent = '';
-            errorEl.hidden = true;
-        }
-
-        function normalizeUsername(value) {
-            return String(value || '')
-                .trim()
-                .replace(/^@+/, '')
-                .toLowerCase();
+        function normalizeUsername(v) {
+            return String(v || '').trim().replace(/^@+/, '').toLowerCase();
         }
 
         function validate() {
@@ -120,48 +229,34 @@
             const username = normalizeUsername(usernameEl.value);
             const password = passwordEl.value;
 
-            if (!display_name) {
-                showError('Введите отображаемое имя');
-                return null;
-            }
-            if (!username) {
-                showError('Введите username');
-                return null;
-            }
+            if (!display_name) return (showError('Введите отображаемое имя'), null);
             if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-                showError('Username: 3–20 символов, только a-z, 0-9 и _');
-                return null;
+                return (showError('Username: 3–20 символов, только a-z, 0-9 и _'), null);
             }
             if (password.length < 6) {
-                showError('Пароль должен содержать минимум 6 символов');
-                return null;
+                return (showError('Пароль должен содержать минимум 6 символов'), null);
             }
             return { display_name, username, password };
         }
 
-        // ---------- Проверка лимита при загрузке ----------
         if (isLimitReached()) {
             showError('Достигнут лимит аккаунтов для теста');
             submitBtn.disabled = true;
             submitBtn.textContent = 'Лимит аккаунтов исчерпан';
         }
 
-        // ---------- Отправка формы ----------
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             clearError();
 
-            // 1) Лимит аккаунтов
             if (isLimitReached()) {
                 showError('Достигнут лимит аккаунтов для теста');
                 return;
             }
 
-            // 2) Валидация полей
             const payload = validate();
             if (!payload) return;
 
-            // 3) Отправка на сервер
             submitBtn.disabled = true;
             submitBtn.textContent = 'Регистрация...';
 
@@ -171,7 +266,6 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-
                 const data = await resp.json().catch(() => ({}));
 
                 if (!resp.ok || !data.success) {
@@ -181,7 +275,6 @@
                     return;
                 }
 
-                // 4) Запоминаем аккаунт в браузере (для лимита)
                 const accounts = getRegisteredAccounts();
                 if (accounts.length >= MAX_ACCOUNTS) {
                     showError('Достигнут лимит аккаунтов для теста');
@@ -191,10 +284,10 @@
                 }
                 if (!accounts.includes(payload.username)) {
                     accounts.push(payload.username);
-                    saveRegisteredAccounts(accounts);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
                 }
 
-                // 5) Сохраняем сессию и уходим в мессенджер
+                // ← СОХРАНЯЕМ ПОД auth_token
                 localStorage.setItem(TOKEN_KEY, data.token || 'fake_token_123');
                 localStorage.setItem('username', payload.username);
                 localStorage.setItem('display_name', payload.display_name);
@@ -208,12 +301,10 @@
             }
         });
 
-        // ---------- Живая очистка ошибки при вводе ----------
         [displayNameEl, usernameEl, passwordEl].forEach((el) => {
             el.addEventListener('input', clearError);
         });
 
-        // ---------- Автоформат username ----------
         usernameEl.addEventListener('blur', () => {
             usernameEl.value = normalizeUsername(usernameEl.value);
         });
