@@ -1,123 +1,185 @@
-const path = require('path');
-const http = require('http');
-const express = require('express');
-const { Server } = require('socket.io');
+// ---------- Хранилище в памяти ----------
+const users = new Map();          // username -> { username, display_name, password }
+const chats = new Map();          // chatId -> { id, title, participants: [username] }
+const chatHistories = {};         // chatId -> [ { user, text, ts } ]
+const userSockets = new Map();    // username -> Set(socket.id)
 
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server);
+function findOrCreateUser(username, display_name) {
+    if (!users.has(username)) {
+        users.set(username, {
+            username,
+            display_name: display_name || username,
+            password: null
+        });
+    } else if (display_name) {
+        users.get(username).display_name = display_name;
+    }
+    return users.get(username);
+}
 
-const PORT = process.env.PORT || 3000;
+function chatIdFor(a, b) {
+    // детерминированный id для личного чата
+    return 'dm:' + [a, b].sort().join('::');
+}
 
-// Middleware
-app.use(express.static(__dirname));
-app.use(express.json());
-
-// -------------------- Заглушки API --------------------
-
-// Регистрация
+// ---------- API: регистрация / логин (доработаны под users) ----------
 app.post('/api/register', (req, res) => {
     const { display_name, username, password } = req.body;
-
-    // Простейшая валидация — чтобы клиент получал осмысленный ответ
     if (!username || !password) {
         return res.status(400).json({ success: false, error: 'username and password required' });
     }
-
-    console.log(`[register] display_name=${display_name}, username=${username}`);
-
-    res.json({
-        success: true,
-        token: 'fake_token_123'
-    });
+    findOrCreateUser(username, display_name);
+    users.get(username).password = password;
+    res.json({ success: true, token: 'fake_token_123' });
 });
 
-// Логин
 app.post('/api/login', (req, res) => {
     const { username, password } = req.body;
-
     if (!username || !password) {
         return res.status(400).json({ success: false, error: 'username and password required' });
     }
-
-    console.log(`[login] username=${username}`);
-
-    res.json({
-        success: true,
-        token: 'fake_token_123'
-    });
+    findOrCreateUser(username);
+    res.json({ success: true, token: 'fake_token_123' });
 });
 
-// -------------------- Socket.IO --------------------
-
-// Фейковая история сообщений в памяти: { [chatId]: [ { user, text, ts } ] }
-const chatHistories = {};
-
-// Middleware авторизации в handshake
+// ---------- Socket.IO ----------
 io.use((socket, next) => {
     const token = socket.handshake.auth && socket.handshake.auth.token;
-    if (!token) {
-        return next(new Error('unauthorized'));
-    }
-    // Здесь можно было бы верифицировать токен, но пока просто проверяем наличие
+    if (!token) return next(new Error('unauthorized'));
     socket.data.token = token;
     next();
 });
 
 io.on('connection', (socket) => {
-    console.log(`[socket] connected: ${socket.id}`);
+    // сервер не знает username из токена (он фейковый), поэтому клиент
+    // сообщает его при подключении событиями ниже
 
-    // Вход в комнату чата
-    socket.on('join chat', (chatId) => {
-        if (!chatId) return;
+    // --- клиент сообщает, кто он ---
+    socket.on('user online notify', (username) => {
+        if (!username) return;
+        socket.data.username = username;
+        findOrCreateUser(username);
+        if (!userSockets.has(username)) userSockets.set(username, new Set());
+        userSockets.get(username).add(socket.id);
+        socket.broadcast.emit('user online', username);
+    });
 
-        socket.join(chatId);
-        console.log(`[socket] ${socket.id} joined chat "${chatId}"`);
+    // --- получить список чатов ---
+    socket.on('get chats', () => {
+        const me = socket.data.username;
+        if (!me) return;
 
-        // Инициализируем историю, если её ещё нет
-        if (!chatHistories[chatId]) {
-            chatHistories[chatId] = [
-                {
-                    user: 'system',
-                    text: `Добро пожаловать в чат "${chatId}"!`,
-                    ts: Date.now()
-                }
+        const list = [];
+        for (const chat of chats.values()) {
+            if (!chat.participants.includes(me)) continue;
+            const peerName = chat.participants.find(p => p !== me) || me;
+            const peer = users.get(peerName) || { username: peerName, display_name: peerName };
+
+            list.push({
+                id: chat.id,
+                title: peer.display_name || peer.username,
+                subtitle: '',
+                peer: peer.username
+            });
+        }
+        socket.emit('chats list', list);
+    });
+
+    // --- поиск пользователей ---
+    socket.on('user search', (query) => {
+        const me = socket.data.username;
+        const q = String(query || '').trim().toLowerCase().replace(/^@/, '');
+        if (!q) return socket.emit('user search results', []);
+
+        const results = [];
+        for (const u of users.values()) {
+            if (u.username === me) continue;
+            const hay = (u.username + ' ' + (u.display_name || '')).toLowerCase();
+            if (hay.includes(q)) {
+                results.push({
+                    username: u.username,
+                    display_name: u.display_name || u.username
+                });
+            }
+            if (results.length >= 20) break;
+        }
+        socket.emit('user search results', results);
+    });
+
+    // --- создать личный чат ---
+    socket.on('create chat', ({ peer }) => {
+        const me = socket.data.username;
+        if (!me || !peer || peer === me) return;
+
+        findOrCreateUser(peer);
+        const id = chatIdFor(me, peer);
+
+        if (!chats.has(id)) {
+            const peerUser = users.get(peer);
+            const meUser = users.get(me);
+            chats.set(id, {
+                id,
+                title: peerUser.display_name || peer,
+                participants: [me, peer]
+            });
+            chatHistories[id] = [
+                { user: 'system', text: 'Чат создан', ts: Date.now() }
             ];
         }
 
-        // Отправляем историю только этому сокету
+        const chat = chats.get(id);
+        const peerName = chat.participants.find(p => p !== me);
+        const peerUser = users.get(peerName);
+
+        const payload = {
+            id,
+            title: peerUser.display_name || peerUser.username,
+            subtitle: '',
+            peer: peerUser.username
+        };
+
+        socket.emit('chat created', payload);
+    });
+
+    // --- вход в комнату ---
+    socket.on('join chat', (chatId) => {
+        if (!chatId) return;
+        socket.join(chatId);
+        if (!chatHistories[chatId]) chatHistories[chatId] = [];
         socket.emit('chat history', chatHistories[chatId]);
     });
 
-    // Приём сообщений
+    // --- сообщение ---
     socket.on('chat message', (data) => {
         if (!data || !data.chatId || !data.text) return;
-
-        const message = {
-            user: data.user || 'anonymous',
+        const msg = {
+            user: data.user,
             text: data.text,
             chatId: data.chatId,
             ts: Date.now()
         };
+        if (!chatHistories[data.chatId]) chatHistories[data.chatId] = [];
+        chatHistories[data.chatId].push(msg);
+        io.to(data.chatId).emit('chat message', msg);
+    });
 
-        // Сохраняем в историю
-        if (!chatHistories[data.chatId]) {
-            chatHistories[data.chatId] = [];
+    // --- обновление профиля ---
+    socket.on('update profile', ({ display_name }) => {
+        const me = socket.data.username;
+        if (!me || !display_name) return;
+        const u = users.get(me);
+        if (u) u.display_name = display_name;
+    });
+
+    // --- отключение ---
+    socket.on('disconnect', () => {
+        const me = socket.data.username;
+        if (me && userSockets.has(me)) {
+            userSockets.get(me).delete(socket.id);
+            if (userSockets.get(me).size === 0) {
+                userSockets.delete(me);
+                io.emit('user offline', me);
+            }
         }
-        chatHistories[data.chatId].push(message);
-
-        // Рассылаем только участникам комнаты
-        io.to(data.chatId).emit('chat message', message);
     });
-
-    // Отключение
-    socket.on('disconnect', (reason) => {
-        console.log(`[socket] disconnected: ${socket.id} (${reason})`);
-    });
-});
-
-// -------------------- Запуск --------------------
-
-server.listen(PORT, '0.0.0.0', () => {
-    console.log(`KOTOGRAM server listening on http://0.0.0.0:${PORT}`);
 });
