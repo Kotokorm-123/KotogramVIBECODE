@@ -1,55 +1,140 @@
-const MAX_ACCOUNTS = 2;
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KOTOGRAM</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- ============ Сайдбар: список чатов ============ -->
+        <aside class="sidebar" id="sidebar">
+            <header class="sidebar-header">
+                <h1 class="logo">KOTOGRAM</h1>
+                <div class="sidebar-actions">
+                    <button class="icon-btn" id="new-chat-btn" title="Новый чат" aria-label="Новый чат">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                    </button>
+                    <button class="avatar-btn" id="profile-btn" title="Профиль" aria-label="Профиль">
+                        <span class="avatar" id="my-avatar">?</span>
+                    </button>
+                </div>
+            </header>
 
-function getRegisteredAccounts() {
-    try {
-        return JSON.parse(localStorage.getItem('kotogram_accounts') || '[]');
-    } catch {
-        return [];
-    }
-}
+            <div class="search-wrap">
+                <input type="text" id="chat-search" class="search-input"
+                       placeholder="Поиск чатов..." autocomplete="off" />
+            </div>
 
-function registerAccount(username) {
-    const list = getRegisteredAccounts();
-    if (list.length >= MAX_ACCOUNTS) return false;
-    if (!list.includes(username)) {
-        list.push(username);
-        localStorage.setItem('kotogram_accounts', JSON.stringify(list));
-    }
-    return true;
-}
+            <div class="chat-list" id="chat-list">
+                <!-- сюда рендерятся чаты -->
+            </div>
 
-document.getElementById('register-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
+            <div class="empty-state" id="chat-empty" hidden>
+                У вас пока нет чатов
+            </div>
+        </aside>
 
-    const accounts = getRegisteredAccounts();
-    if (accounts.length >= MAX_ACCOUNTS) {
-        showError('Достигнут лимит аккаунтов для теста');
-        return;
-    }
+        <!-- ============ Окно переписки ============ -->
+        <main class="chat-panel" id="chat-panel">
+            <div class="chat-placeholder" id="chat-placeholder">
+                <div class="placeholder-inner">
+                    <div class="placeholder-logo">KOTOGRAM</div>
+                    <p>Выберите чат слева или создайте новый</p>
+                </div>
+            </div>
 
-    const display_name = document.getElementById('display-name').value.trim();
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value;
+            <div class="chat-active" id="chat-active" hidden>
+                <header class="chat-header">
+                    <button class="icon-btn back-btn" id="back-btn" aria-label="Назад">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                    </button>
+                    <span class="avatar avatar-sm" id="chat-avatar">?</span>
+                    <div class="chat-title-wrap">
+                        <div class="chat-title" id="chat-title">Чат</div>
+                        <div class="chat-subtitle" id="chat-subtitle"></div>
+                    </div>
+                </header>
 
-    const resp = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ display_name, username, password })
-    });
-    const data = await resp.json();
+                <div class="messages" id="chat-messages"></div>
 
-    if (!data.success) {
-        showError(data.error || 'Ошибка регистрации');
-        return;
-    }
+                <form class="composer" id="message-form" autocomplete="off">
+                    <input type="text" id="message-input" class="composer-input"
+                           placeholder="Написать сообщение..." />
+                    <button type="submit" class="send-btn" aria-label="Отправить">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
 
-    if (!registerAccount(username)) {
-        showError('Достигнут лимит аккаунтов для теста');
-        return;
-    }
+    <!-- ============ Модалка: Новый чат ============ -->
+    <div class="modal-backdrop" id="new-chat-modal" hidden>
+        <div class="modal">
+            <header class="modal-header">
+                <h2>Новый чат</h2>
+                <button class="icon-btn modal-close" data-close="new-chat-modal" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </header>
+            <div class="modal-body">
+                <input type="text" id="user-search" class="search-input"
+                       placeholder="Введите @username или имя..." autocomplete="off" />
+                <div class="user-results" id="user-results"></div>
+                <div class="empty-state small" id="user-empty" hidden>
+                    Никого не найдено
+                </div>
+            </div>
+        </div>
+    </div>
 
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('username', username);
-    localStorage.setItem('display_name', display_name || username);
-    window.location.href = 'index.html';
-});
+    <!-- ============ Модалка: Профиль ============ -->
+    <div class="modal-backdrop" id="profile-modal" hidden>
+        <div class="modal">
+            <header class="modal-header">
+                <h2>Профиль</h2>
+                <button class="icon-btn modal-close" data-close="profile-modal" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </header>
+            <div class="modal-body profile-body">
+                <div class="profile-avatar-wrap">
+                    <span class="avatar avatar-lg" id="profile-avatar">?</span>
+                </div>
+                <label class="field-label">Отображаемое имя</label>
+                <input type="text" id="profile-name" class="search-input" />
+                <label class="field-label">Username</label>
+                <input type="text" id="profile-username" class="search-input" disabled />
+                <button class="primary-btn" id="profile-save">Сохранить</button>
+                <button class="secondary-btn" id="logout-btn">Выйти</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="messenger.js"></script>
+</body>
+</html>
