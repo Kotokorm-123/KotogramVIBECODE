@@ -41,4 +41,496 @@
             border: 1px solid var(--border);
             border-radius: 18px;
             padding: 36px 32px 28px;
-            box-shadow: 0 20px 60px rgba(0, 0
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: cardIn 0.35s ease-out;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-card__logo {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--accent), #a29bfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-card__title {
+            text-align: center;
+            font-size: 17px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+        }
+
+        .auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field__label { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+
+        .field__control {
+            display: flex;
+            align-items: center;
+            background: var(--bg-chat);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+
+        .field__control:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+        }
+
+        .field__control.is-invalid,
+        .field__input--plain.is-invalid {
+            border-color: var(--error-border) !important;
+            box-shadow: 0 0 0 3px var(--error-bg) !important;
+        }
+
+        .field__prefix {
+            padding: 12px 0 12px 14px;
+            color: var(--accent-hover);
+            font-size: 15px;
+            font-weight: 600;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .field__input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 14px 12px 2px;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .field__input::placeholder { color: var(--text-secondary); opacity: 0.7; }
+
+        .field__input--plain {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-chat);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .field__input--plain:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+        }
+
+        .field__input--plain::placeholder { color: var(--text-secondary); opacity: 0.7; }
+
+        .field__hint {
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+            min-height: 17px;
+            transition: color 0.15s;
+        }
+
+        .field__hint.is-error { color: var(--error); }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 2px 0;
+        }
+
+        .checkbox input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+        .checkbox__box {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, border-color 0.15s;
+            flex-shrink: 0;
+        }
+
+        .checkbox__box::after {
+            content: '';
+            width: 9px;
+            height: 5px;
+            border-left: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(-45deg) scale(0);
+            transition: transform 0.15s;
+            margin-top: -2px;
+        }
+
+        .checkbox input:checked + .checkbox__box { background: var(--accent); border-color: var(--accent); }
+        .checkbox input:checked + .checkbox__box::after { transform: rotate(-45deg) scale(1); }
+        .checkbox input:focus-visible + .checkbox__box { box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.3); }
+
+        .auth-form__submit {
+            margin-top: 8px;
+            padding: 13px;
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s, opacity 0.2s;
+        }
+
+        .auth-form__submit:hover:not(:disabled) { background: var(--accent-hover); }
+        .auth-form__submit:active:not(:disabled) { transform: scale(0.98); }
+        .auth-form__submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .auth-form__error {
+            display: none;
+            margin-top: 4px;
+            padding: 10px 12px;
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            border-radius: 8px;
+            color: var(--error);
+            font-size: 13px;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .auth-form__error.visible { display: block; animation: errorIn 0.2s ease-out; }
+
+        @keyframes errorIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-card__footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .auth-card__link {
+            color: var(--accent-hover);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .auth-card__link:hover { color: #a29bfe; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <div class="auth-card__logo">KOTOGRAM</div>
+        <h1 class="auth-card__title">Создать аккаунт</h1>
+
+        <form class="auth-form" id="registerForm" novalidate>
+            <div class="field">
+                <label class="field__label" for="displayName">Отображаемое имя</label>
+                <input
+                    class="field__input--plain"
+                    type="text"
+                    id="displayName"
+                    name="displayName"
+                    placeholder="Как вас зовут?"
+                    autocomplete="name"
+                    maxlength="64"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="username">Имя пользователя</label>
+                <div class="field__control" id="usernameControl">
+                    <span class="field__prefix" aria-hidden="true">@</span>
+                    <input
+                        class="field__input"
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="username"
+                        autocomplete="username"
+                        spellcheck="false"
+                        autocapitalize="none"
+                        maxlength="32"
+                        required
+                    >
+                </div>
+                <div class="field__hint" id="usernameHint">Только латинские буквы, цифры и _</div>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="password">Пароль</label>
+                <input
+                    class="field__input--plain"
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Придумайте пароль"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <label class="checkbox">
+                <input type="checkbox" id="rememberMe">
+                <span class="checkbox__box" aria-hidden="true"></span>
+                <span>Запомнить вход</span>
+            </label>
+
+            <button class="auth-form__submit" type="submit" id="submitBtn">Зарегистрироваться</button>
+
+            <div class="auth-form__error" id="errorBox" role="alert"></div>
+        </form>
+
+        <div class="auth-card__footer">
+            <a class="auth-card__link" href="login.html">Уже есть аккаунт? Войти</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const AUTH_TOKEN_KEY = 'auth_token';
+            const REGISTER_ENDPOINT = '/api/register';
+            const REMEMBER_KEY = 'remember_login';
+            const USERNAME_PATTERN = /^[a-z0-9_]+$/;
+            const HINT_DEFAULT = 'Только латинские буквы, цифры и _';
+
+            const form = document.getElementById('registerForm');
+            const displayNameInput = document.getElementById('displayName');
+            const usernameInput = document.getElementById('username');
+            const usernameControl = document.getElementById('usernameControl');
+            const usernameHint = document.getElementById('usernameHint');
+            const passwordInput = document.getElementById('password');
+            const rememberCheckbox = document.getElementById('rememberMe');
+            const submitBtn = document.getElementById('submitBtn');
+            const errorBox = document.getElementById('errorBox');
+
+            function showError(message) {
+                errorBox.textContent = message;
+                errorBox.classList.add('visible');
+            }
+
+            function clearError() {
+                errorBox.textContent = '';
+                errorBox.classList.remove('visible');
+            }
+
+            function setLoading(isLoading) {
+                submitBtn.disabled = isLoading;
+                submitBtn.textContent = isLoading ? 'Регистрация...' : 'Зарегистрироваться';
+            }
+
+            function extractErrorMessage(data, status) {
+                if (data && typeof data === 'object') {
+                    if (typeof data.message === 'string' && data.message) return data.message;
+                    if (typeof data.error === 'string' && data.error) return data.error;
+                    if (typeof data.detail === 'string' && data.detail) return data.detail;
+                }
+                if (status === 409) return 'Это имя пользователя уже занято';
+                if (status === 422 || status === 400) return 'Проверьте правильность заполнения полей';
+                if (status === 429) return 'Слишком много попыток. Попробуйте позже';
+                if (status >= 500) return 'Ошибка сервера. Попробуйте позже';
+                return 'Не удалось зарегистрироваться. Попробуйте ещё раз';
+            }
+
+            function sanitizeUsername(raw) {
+                return String(raw)
+                    .replace(/^@+/, '')
+                    .replace(/\s+/g, '')
+                    .replace(/[^a-zA-Z0-9_]/g, '')
+                    .toLowerCase();
+            }
+
+            function hasInvalidChars(raw) {
+                if (raw === '') return false;
+                const withoutLeadingAt = String(raw).replace(/^@+/, '');
+                return /[^a-zA-Z0-9_]/.test(withoutLeadingAt);
+            }
+
+            function validateUsernameUI() {
+                const raw = usernameInput.value;
+                const sanitized = sanitizeUsername(raw);
+                const invalid = hasInvalidChars(raw);
+
+                if (raw !== sanitized) {
+                    const pos = usernameInput.selectionStart;
+                    usernameInput.value = sanitized;
+                    try { usernameInput.setSelectionRange(pos, pos); } catch (_) {}
+                }
+
+                if (invalid) {
+                    usernameControl.classList.add('is-invalid');
+                    usernameHint.textContent = 'Недопустимые символы. Можно: a-z, 0-9, _';
+                    usernameHint.classList.add('is-error');
+                    submitBtn.disabled = true;
+                    return false;
+                }
+
+                usernameControl.classList.remove('is-invalid');
+                usernameHint.textContent = HINT_DEFAULT;
+                usernameHint.classList.remove('is-error');
+                submitBtn.disabled = false;
+                return true;
+            }
+
+            usernameInput.addEventListener('input', () => {
+                validateUsernameUI();
+                if (errorBox.classList.contains('visible')) clearError();
+            });
+
+            displayNameInput.addEventListener('input', () => {
+                displayNameInput.classList.remove('is-invalid');
+                if (errorBox.classList.contains('visible')) clearError();
+            });
+
+            passwordInput.addEventListener('input', () => {
+                passwordInput.classList.remove('is-invalid');
+                if (errorBox.classList.contains('visible')) clearError();
+            });
+
+            try {
+                if (localStorage.getItem(REMEMBER_KEY) === '1') {
+                    rememberCheckbox.checked = true;
+                }
+            } catch (_) {}
+
+            function persistSession(token, remember, username) {
+                try {
+                    localStorage.removeItem(AUTH_TOKEN_KEY);
+                    sessionStorage.removeItem(AUTH_TOKEN_KEY);
+
+                    if (remember) {
+                        localStorage.setItem(AUTH_TOKEN_KEY, token);
+                        localStorage.setItem(REMEMBER_KEY, '1');
+                        sessionStorage.removeItem(REMEMBER_KEY);
+                    } else {
+                        sessionStorage.setItem(AUTH_TOKEN_KEY, token);
+                        localStorage.removeItem(REMEMBER_KEY);
+                    }
+
+                    // username нужен на index.html для WebSocket
+                    localStorage.setItem('username', username);
+                    return true;
+                } catch (err) {
+                    console.error('[KOTOGRAM] Не удалось сохранить токен:', err);
+                    return false;
+                }
+            }
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearError();
+
+                const displayName = displayNameInput.value.trim();
+                const username = sanitizeUsername(usernameInput.value);
+                const password = passwordInput.value;
+                const remember = rememberCheckbox.checked;
+
+                let firstInvalid = null;
+
+                if (!displayName) {
+                    displayNameInput.classList.add('is-invalid');
+                    firstInvalid = firstInvalid || displayNameInput;
+                }
+                if (!username) {
+                    usernameControl.classList.add('is-invalid');
+                    usernameHint.textContent = 'Придумайте имя пользователя';
+                    usernameHint.classList.add('is-error');
+                    firstInvalid = firstInvalid || usernameInput;
+                } else if (!USERNAME_PATTERN.test(username)) {
+                    usernameControl.classList.add('is-invalid');
+                    usernameHint.textContent = 'Недопустимые символы. Можно: a-z, 0-9, _';
+                    usernameHint.classList.add('is-error');
+                    firstInvalid = firstInvalid || usernameInput;
+                }
+                if (!password) {
+                    passwordInput.classList.add('is-invalid');
+                    firstInvalid = firstInvalid || passwordInput;
+                }
+
+                if (firstInvalid) {
+                    showError('Заполните все поля корректно');
+                    firstInvalid.focus();
+                    return;
+                }
+
+                setLoading(true);
+
+                try {
+                    const response = await fetch(REGISTER_ENDPOINT, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        // Сервер ждёт username/password. display_name
+                        // можно добавить, если бэкенд его принимает.
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    let data = null;
+                    try { data = await response.json(); } catch (_) {}
+
+                    if (!response.ok) {
+                        showError(extractErrorMessage(data, response.status));
+                        setLoading(false);
+                        return;
+                    }
+
+                    const token = data && (data.token || data.access_token);
+                    if (!token) {
+                        showError('Сервер не вернул токен авторизации');
+                        setLoading(false);
+                        return;
+                    }
+
+                    if (!persistSession(token, remember, username)) {
+                        showError('Не удалось сохранить сессию. Проверьте настройки браузера');
+                        setLoading(false);
+                        return;
+                    }
+
+                    // Отображаемое имя храним локально — на сервер не уходит
+                    try { localStorage.setItem('display_name', displayName); } catch (_) {}
+
+                    window.location.href = 'index.html';
+
+                } catch (err) {
+                    console.error('[KOTOGRAM] Ошибка сети при регистрации:', err);
+                    showError(
+                        location.protocol === 'file:'
+                            ? 'Откройте страницу через http://, а не file://'
+                            : 'Нет связи с сервером. Проверьте подключение к интернету'
+                    );
+                    setLoading(false);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
