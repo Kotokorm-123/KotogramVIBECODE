@@ -1,4 +1,19 @@
-// ---------- Хранилище в памяти ----------
+const path = require('path');
+const http = require('http');
+const express = require('express');
+const { Server } = require('socket.io');
+
+// 1. Инициализация (та самая строчка app, которой не хватало)
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+const PORT = process.env.PORT || 3000;
+
+app.use(express.static(__dirname));
+app.use(express.json());
+
+// 2. Хранилище в памяти
 const users = new Map();          // username -> { username, display_name, password }
 const chats = new Map();          // chatId -> { id, title, participants: [username] }
 const chatHistories = {};         // chatId -> [ { user, text, ts } ]
@@ -18,11 +33,10 @@ function findOrCreateUser(username, display_name) {
 }
 
 function chatIdFor(a, b) {
-    // детерминированный id для личного чата
     return 'dm:' + [a, b].sort().join('::');
 }
 
-// ---------- API: регистрация / логин (доработаны под users) ----------
+// 3. REST API (Логин и Регистрация)
 app.post('/api/register', (req, res) => {
     const { display_name, username, password } = req.body;
     if (!username || !password) {
@@ -42,7 +56,7 @@ app.post('/api/login', (req, res) => {
     res.json({ success: true, token: 'fake_token_123' });
 });
 
-// ---------- Socket.IO ----------
+// 4. Socket.IO (Авторизация и События)
 io.use((socket, next) => {
     const token = socket.handshake.auth && socket.handshake.auth.token;
     if (!token) return next(new Error('unauthorized'));
@@ -51,10 +65,8 @@ io.use((socket, next) => {
 });
 
 io.on('connection', (socket) => {
-    // сервер не знает username из токена (он фейковый), поэтому клиент
-    // сообщает его при подключении событиями ниже
-
-    // --- клиент сообщает, кто он ---
+    
+    // Клиент сообщает, кто он
     socket.on('user online notify', (username) => {
         if (!username) return;
         socket.data.username = username;
@@ -64,7 +76,7 @@ io.on('connection', (socket) => {
         socket.broadcast.emit('user online', username);
     });
 
-    // --- получить список чатов ---
+    // Список чатов
     socket.on('get chats', () => {
         const me = socket.data.username;
         if (!me) return;
@@ -85,7 +97,7 @@ io.on('connection', (socket) => {
         socket.emit('chats list', list);
     });
 
-    // --- поиск пользователей ---
+    // Поиск пользователей
     socket.on('user search', (query) => {
         const me = socket.data.username;
         const q = String(query || '').trim().toLowerCase().replace(/^@/, '');
@@ -106,7 +118,7 @@ io.on('connection', (socket) => {
         socket.emit('user search results', results);
     });
 
-    // --- создать личный чат ---
+    // Создать личный чат
     socket.on('create chat', ({ peer }) => {
         const me = socket.data.username;
         if (!me || !peer || peer === me) return;
@@ -116,7 +128,6 @@ io.on('connection', (socket) => {
 
         if (!chats.has(id)) {
             const peerUser = users.get(peer);
-            const meUser = users.get(me);
             chats.set(id, {
                 id,
                 title: peerUser.display_name || peer,
@@ -141,7 +152,7 @@ io.on('connection', (socket) => {
         socket.emit('chat created', payload);
     });
 
-    // --- вход в комнату ---
+    // Вход в комнату
     socket.on('join chat', (chatId) => {
         if (!chatId) return;
         socket.join(chatId);
@@ -149,7 +160,7 @@ io.on('connection', (socket) => {
         socket.emit('chat history', chatHistories[chatId]);
     });
 
-    // --- сообщение ---
+    // Сообщение
     socket.on('chat message', (data) => {
         if (!data || !data.chatId || !data.text) return;
         const msg = {
@@ -163,7 +174,7 @@ io.on('connection', (socket) => {
         io.to(data.chatId).emit('chat message', msg);
     });
 
-    // --- обновление профиля ---
+    // Обновление профиля
     socket.on('update profile', ({ display_name }) => {
         const me = socket.data.username;
         if (!me || !display_name) return;
@@ -171,7 +182,7 @@ io.on('connection', (socket) => {
         if (u) u.display_name = display_name;
     });
 
-    // --- отключение ---
+    // Отключение
     socket.on('disconnect', () => {
         const me = socket.data.username;
         if (me && userSockets.has(me)) {
@@ -182,4 +193,9 @@ io.on('connection', (socket) => {
             }
         }
     });
+});
+
+// 5. Запуск сервера
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`KOTOGRAM server listening on http://0.0.0.0:${PORT}`);
 });
