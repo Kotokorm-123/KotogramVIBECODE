@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — KOTOGRAM</title>
+    <style>
+        /* ========== БАЗОВЫЕ СТИЛИ (те же токены, что в index.html) ========== */
+        :root {
+            --bg-primary: #0f1115;
+            --bg-secondary: #171a21;
+            --bg-chat: #1e222b;
+            --bg-hover: #252a35;
+            --accent: #6c5ce7;
+            --accent-hover: #7d6ff0;
+            --text-primary: #e8eaed;
+            --text-secondary: #8b8f9a;
+            --border: #2a2f3a;
+            --error: #ff5c5c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+
+            background-image: radial-gradient(
+                ellipse at 50% 0%,
+                rgba(108, 92, 231, 0.15),
+                transparent 60%
+            );
+        }
+
+        /* ========== КАРТОЧКА ========== */
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 36px 32px 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: cardIn 0.35s ease-out;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-card__logo {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--accent), #a29bfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-card__title {
+            text-align: center;
+            font-size: 17px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+        }
+
+        /* ========== ФОРМА ========== */
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field__label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        /* Обёртка для инпута с фиксированным префиксом @ */
+        .field__control {
+            display: flex;
+            align-items: center;
+            background: var(--bg-chat);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+
+        .field__control:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+        }
+
+        /* Префикс @ — нередактируемый, всегда в начале */
+        .field__prefix {
+            padding: 12px 0 12px 14px;
+            color: var(--accent-hover);
+            font-size: 15px;
+            font-weight: 600;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .field__input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 14px 12px 2px;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .field__input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        /* Обычный инпут (пароль) */
+        .field__input--plain {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-chat);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .field__input--plain:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+        }
+
+        .field__input--plain::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        /* ========== ЧЕКБОКС «ЗАПОМНИТЬ ВХОД» ========== */
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 2px 0;
+        }
+
+        .checkbox input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .checkbox__box {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, border-color 0.15s;
+            flex-shrink: 0;
+        }
+
+        .checkbox__box::after {
+            content: '';
+            width: 9px;
+            height: 5px;
+            border-left: 2px solid #fff;
+            border-bottom: 2px solid #fff;
+            transform: rotate(-45deg) scale(0);
+            transition: transform 0.15s;
+            margin-top: -2px;
+        }
+
+        .checkbox input:checked + .checkbox__box {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .checkbox input:checked + .checkbox__box::after {
+            transform: rotate(-45deg) scale(1);
+        }
+
+        .checkbox input:focus-visible + .checkbox__box {
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.3);
+        }
+
+        /* ========== КНОПКА ========== */
+        .auth-form__submit {
+            margin-top: 8px;
+            padding: 13px;
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .auth-form__submit:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .auth-form__submit:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .auth-form__submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ========== ОШИБКА ========== */
+        .auth-form__error {
+            display: none;
+            margin-top: 4px;
+            padding: 10px 12px;
+            background: rgba(255, 92, 92, 0.1);
+            border: 1px solid rgba(255, 92, 92, 0.35);
+            border-radius: 8px;
+            color: var(--error);
+            font-size: 13px;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .auth-form__error.visible {
+            display: block;
+            animation: errorIn 0.2s ease-out;
+        }
+
+        @keyframes errorIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== ФУТЕР ========== */
+        .auth-card__footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .auth-card__link {
+            color: var(--accent-hover);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .auth-card__link:hover {
+            color: #a29bfe;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <div class="auth-card__logo">KOTOGRAM</div>
+        <h1 class="auth-card__title">Войдите в аккаунт</h1>
+
+        <form class="auth-form" id="loginForm" novalidate>
+            <div class="field">
+                <label class="field__label" for="username">Имя пользователя</label>
+                <div class="field__control">
+                    <span class="field__prefix" aria-hidden="true">@</span>
+                    <input
+                        class="field__input"
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="username"
+                        autocomplete="username"
+                        spellcheck="false"
+                        autocapitalize="none"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="password">Пароль</label>
+                <input
+                    class="field__input--plain"
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Введите пароль"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <label class="checkbox">
+                <input type="checkbox" id="rememberMe">
+                <span class="checkbox__box" aria-hidden="true"></span>
+                <span>Запомнить вход</span>
+            </label>
+
+            <button class="auth-form__submit" type="submit" id="submitBtn">
+                Войти
+            </button>
+
+            <div class="auth-form__error" id="errorBox" role="alert"></div>
+        </form>
+
+        <div class="auth-card__footer">
+            <a class="auth-card__link" href="register.html">или создайте аккаунт</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const AUTH_TOKEN_KEY = 'auth_token';
+            const LOGIN_ENDPOINT = '/api/login';
+            /* Ключ, по которому запоминаем, что пользователь выбрал «Запомнить вход» */
+            const REMEMBER_KEY = 'remember_login';
+
+            const form = document.getElementById('loginForm');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const rememberCheckbox = document.getElementById('rememberMe');
+            const submitBtn = document.getElementById('submitBtn');
+            const errorBox = document.getElementById('errorBox');
+
+            function showError(message) {
+                errorBox.textContent = message;
+                errorBox.classList.add('visible');
+            }
+
+            function clearError() {
+                errorBox.textContent = '';
+                errorBox.classList.remove('visible');
+            }
+
+            function setLoading(isLoading) {
+                submitBtn.disabled = isLoading;
+                submitBtn.textContent = isLoading ? 'Вход...' : 'Войти';
+            }
+
+            function extractErrorMessage(data, status) {
+                if (data && typeof data === 'object') {
+                    if (typeof data.message === 'string' && data.message) return data.message;
+                    if (typeof data.error === 'string' && data.error) return data.error;
+                    if (typeof data.detail === 'string' && data.detail) return data.detail;
+                }
+                if (status === 401) return 'Неверное имя пользователя или пароль';
+                if (status === 429) return 'Слишком много попыток. Попробуйте позже';
+                if (status >= 500) return 'Ошибка сервера. Попробуйте позже';
+                return 'Не удалось войти. Проверьте данные и попробуйте снова';
+            }
+
+            /**
+             * Санитайзер для username:
+             * - приводим к нижнему регистру (обычная практика для @username)
+             * - удаляем пробелы и любые символы, кроме латиницы, цифр и подчёркивания
+             * - если пользователь всё же вставил «@» — просто отбрасываем его,
+             *   т.к. префикс @ уже нарисован в UI.
+             */
+            function sanitizeUsername(raw) {
+                return String(raw)
+                    .replace(/^@+/, '')          // убираем ведущие @, если вставили
+                    .replace(/\s+/g, '')          // без пробелов
+                    .replace(/[^a-zA-Z0-9_]/g, '') // только [a-z0-9_]
+                    .toLowerCase();
+            }
+
+            /* Применяем санитайзер «на лету» — пользователь видит только допустимые символы */
+            usernameInput.addEventListener('input', () => {
+                const sanitized = sanitizeUsername(usernameInput.value);
+                if (usernameInput.value !== sanitized) {
+                    const pos = usernameInput.selectionStart;
+                    usernameInput.value = sanitized;
+                    // по возможности сохраняем позицию каретки
+                    try { usernameInput.setSelectionRange(pos, pos); } catch (_) {}
+                }
+                if (errorBox.classList.contains('visible')) clearError();
+            });
+
+            /* Восстанавливаем состояние чекбокса из прошлой сессии */
+            try {
+                if (localStorage.getItem(REMEMBER_KEY) === '1') {
+                    rememberCheckbox.checked = true;
+                }
+            } catch (_) { /* localStorage недоступен — игнорируем */ }
+
+            passwordInput.addEventListener('input', () => {
+                if (errorBox.classList.contains('visible')) clearError();
+            });
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearError();
+
+                const username = sanitizeUsername(usernameInput.value);
+                const password = passwordInput.value;
+                const remember = rememberCheckbox.checked;
+
+                if (!username) {
+                    showError('Введите имя пользователя');
+                    usernameInput.focus();
+                    return;
+                }
+                if (!password) {
+                    showError('Введите пароль');
+                    passwordInput.focus();
+                    return;
+                }
+
+                setLoading(true);
+
+                try {
+                    const response = await fetch(LOGIN_ENDPOINT, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        // На сервер уходит username БЕЗ @ — только сам логин.
+                        // Если бэкенду нужен @ — раскомментируйте строку ниже.
+                        body: JSON.stringify({ username, password })
+                        // body: JSON.stringify({ username: '@' + username, password })
+                    });
+
+                    let data = null;
+                    try {
+                        data = await response.json();
+                    } catch (_) { /* тело не JSON */ }
+
+                    if (!response.ok) {
+                        showError(extractErrorMessage(data, response.status));
+                        setLoading(false);
+                        return;
+                    }
+
+                    const token = data && (data.token || data.access_token);
+                    if (!token) {
+                        showError('Сервер не вернул токен авторизации');
+                        setLoading(false);
+                        return;
+                    }
+
+                    try {
+                        localStorage.setItem(AUTH_TOKEN_KEY, token);
+                        // Флаг «Запомнить вход» — пригодится для логики сессии/refresh
+                        if (remember) {
+                            localStorage.setItem(REMEMBER_KEY, '1');
+                        } else {
+                            localStorage.removeItem(REMEMBER_KEY);
+                        }
+                    } catch (err) {
+                        console.error('[KOTOGRAM] Не удалось сохранить сессию:', err);
+                        showError('Не удалось сохранить сессию. Проверьте настройки браузера');
+                        setLoading(false);
+                        return;
+                    }
+
+                    window.location.href = 'index.html';
+
+                } catch (err) {
+                    console.error('[KOTOGRAM] Ошибка сети при входе:', err);
+                    showError('Нет связи с сервером. Проверьте подключение к интернету');
+                    setLoading(false);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
